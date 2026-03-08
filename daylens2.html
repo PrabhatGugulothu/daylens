@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>DayLens AI Fitness</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Segoe UI;
+}
+
+body{
+background:linear-gradient(135deg,#89f7fe,#66a6ff);
+min-height:100vh;
+color:#333;
+}
+
+/* NAV */
+
+nav{
+display:flex;
+justify-content:space-between;
+padding:15px 25px;
+background:rgba(255,255,255,0.5);
+backdrop-filter:blur(10px);
+}
+
+nav ul{
+display:flex;
+gap:20px;
+list-style:none;
+}
+
+nav a{
+text-decoration:none;
+font-weight:bold;
+color:#333;
+transition:0.3s;
+}
+
+nav a:hover{
+color:#ff6600;
+transform:scale(1.1);
+}
+
+/* CONTAINER */
+
+.container{
+padding:20px;
+}
+
+.section{
+display:none;
+}
+
+.active{
+display:block;
+}
+
+/* GLASS CARD */
+
+.card{
+background:rgba(255,255,255,0.6);
+backdrop-filter:blur(12px);
+border-radius:15px;
+padding:20px;
+margin:15px 0;
+box-shadow:0 8px 20px rgba(0,0,0,0.15);
+animation:fade 0.8s;
+}
+
+@keyframes fade{
+from{opacity:0;transform:translateY(20px)}
+to{opacity:1}
+}
+
+/* INPUTS */
+
+input{
+width:100%;
+padding:10px;
+margin:8px 0;
+border:none;
+border-radius:8px;
+}
+
+button{
+padding:10px 15px;
+border:none;
+border-radius:8px;
+background:#ff6a00;
+color:white;
+cursor:pointer;
+}
+
+/* BIG CHECKBOX */
+
+input[type=checkbox],
+input[type=radio]{
+transform:scale(1.4);
+margin-right:10px;
+}
+
+/* GRAPH */
+
+#chart{
+max-width:400px;
+}
+
+/* CHATBOX */
+
+#chatbox{
+position:fixed;
+bottom:10px;
+right:10px;
+width:260px;
+background:white;
+border-radius:10px;
+box-shadow:0 5px 15px rgba(0,0,0,0.3);
+padding:10px;
+}
+
+#chatMessages{
+height:150px;
+overflow:auto;
+font-size:14px;
+margin-bottom:5px;
+}
+
+/* AUTH */
+
+#authPage{
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+}
+
+.authBox{
+width:300px;
+text-align:center;
+}
+
+@media(max-width:768px){
+
+nav{
+flex-direction:column;
+align-items:center;
+}
+
+nav ul{
+flex-wrap:wrap;
+justify-content:center;
+}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<!-- AUTH -->
+
+<div id="authPage">
+
+<div class="card authBox">
+
+<h2>DayLens</h2>
+
+<p>Enter Username & Password</p>
+
+<input id="user" placeholder="Username">
+
+<input id="pass" type="password" placeholder="Password">
+
+<button onclick="enter()">Enter</button>
+
+<p id="authMsg"></p>
+
+</div>
+
+</div>
+
+
+
+<!-- WEBSITE -->
+
+<div id="mainSite" style="display:none">
+
+<nav>
+
+<h2>DayLens</h2>
+
+<ul>
+
+<li><a href="#" onclick="showSection('dashboard')">Dashboard</a></li>
+
+<li><a href="#" onclick="showSection('nutrition')">AI Nutrition</a></li>
+
+<li><a href="#" onclick="showSection('workout')">Workout Plan</a></li>
+
+<li><a href="#" onclick="showSection('report')">Progress</a></li>
+
+<li><a href="#" onclick="logout()">Logout</a></li>
+
+</ul>
+
+</nav>
+
+
+
+<!-- DASHBOARD -->
+
+<div id="dashboard" class="section active container">
+
+<div class="card">
+
+<h3>Daily Mood</h3>
+
+<label><input type="radio" name="mood"> Happy</label><br>
+<label><input type="radio" name="mood"> Energetic</label><br>
+<label><input type="radio" name="mood"> Tired</label>
+
+</div>
+
+
+<div class="card">
+
+<h3>Daily Health Checklist</h3>
+
+<label><input type="checkbox"> 10k Steps</label><br>
+<label><input type="checkbox"> Workout</label><br>
+<label><input type="checkbox"> Drink Water</label><br>
+<label><input type="checkbox"> Healthy Food</label>
+
+</div>
+
+
+<div class="card">
+
+<h3>Weekly Steps Graph</h3>
+
+<canvas id="chart"></canvas>
+
+</div>
+
+</div>
+
+
+
+<!-- AI NUTRITION -->
+
+<div id="nutrition" class="section container">
+
+<div class="card">
+
+<h3>AI Meal Suggestion</h3>
+
+<input id="goal" placeholder="Goal (weight loss / muscle gain)">
+<input id="weight" placeholder="Weight (kg)">
+
+<button onclick="nutritionAI()">Generate Diet</button>
+
+<p id="mealResult"></p>
+
+</div>
+
+</div>
+
+
+
+<!-- WORKOUT PLAN -->
+
+<div id="workout" class="section container">
+
+<div class="card">
+
+<h3>Weekly Workout Plan</h3>
+
+<button onclick="generateWorkout()">Generate Plan</button>
+
+<p id="workoutResult"></p>
+
+</div>
+
+</div>
+
+
+
+<!-- REPORT -->
+
+<div id="report" class="section container">
+
+<div class="card">
+
+<h3>Daily & Weekly Goals</h3>
+
+<p>Daily Goal: 10k Steps</p>
+<p>Weekly Goal: 70k Steps</p>
+
+</div>
+
+<div class="card">
+
+<h3>Progress Report</h3>
+
+<p id="progressReport">Your progress will appear here.</p>
+
+</div>
+
+</div>
+
+</div>
+
+
+
+<!-- AI CHATBOX -->
+
+<div id="chatbox">
+
+<div id="chatMessages"></div>
+
+<input id="chatInput" placeholder="Ask fitness AI">
+
+<button onclick="sendChat()">Send</button>
+
+</div>
+
+
+
+<script>
+
+/* AUTH */
+
+function enter(){
+
+let u=document.getElementById("user").value
+let p=document.getElementById("pass").value
+
+if(u && p){
+
+localStorage.setItem("user",u)
+
+document.getElementById("authPage").style.display="none"
+document.getElementById("mainSite").style.display="block"
+
+loadChart()
+
+}
+
+else{
+document.getElementById("authMsg").innerText="Enter credentials"
+}
+
+}
+
+/* NAV */
+
+function showSection(id){
+
+document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"))
+
+document.getElementById(id).classList.add("active")
+
+}
+
+/* LOGOUT */
+
+function logout(){
+location.reload()
+}
+
+/* GRAPH */
+
+function loadChart(){
+
+new Chart(document.getElementById("chart"),{
+
+type:"line",
+
+data:{
+labels:["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],
+datasets:[{
+label:"Steps",
+data:[6000,7000,8000,7500,9000,10000,8500],
+borderColor:"#ff6600",
+fill:false
+}]
+}
+
+})
+
+}
+
+/* NUTRITION AI */
+
+function nutritionAI(){
+
+let goal=document.getElementById("goal").value
+let weight=document.getElementById("weight").value
+
+let calories=weight*30
+
+let protein=Math.round(weight*2)
+let carbs=Math.round(weight*3)
+let fat=Math.round(weight*0.8)
+
+let meal="Calories: "+calories+" kcal<br>"
+
+meal+="Protein: "+protein+"g<br>"
+meal+="Carbs: "+carbs+"g<br>"
+meal+="Fat: "+fat+"g<br><br>"
+
+if(goal.includes("loss")){
+
+meal+="Eat oats, eggs, chicken salad, vegetables."
+
+}
+
+else{
+
+meal+="Eat rice, chicken, eggs, peanut butter."
+
+}
+
+document.getElementById("mealResult").innerHTML=meal
+
+}
+
+/* WORKOUT */
+
+function generateWorkout(){
+
+let plan="Mon: Chest<br>"
+plan+="Tue: Back<br>"
+plan+="Wed: Legs<br>"
+plan+="Thu: Cardio<br>"
+plan+="Fri: Shoulders<br>"
+plan+="Sat: Arms<br>"
+plan+="Sun: Rest"
+
+document.getElementById("workoutResult").innerHTML=plan
+
+}
+
+/* CHATBOT */
+
+function sendChat(){
+
+let input=document.getElementById("chatInput").value
+
+let reply=""
+
+if(input.includes("diet"))
+reply="Eat high protein foods like eggs, chicken, lentils."
+
+else if(input.includes("workout"))
+reply="Start with compound exercises like squats and pushups."
+
+else
+reply="Stay active and drink enough water!"
+
+let box=document.getElementById("chatMessages")
+
+box.innerHTML+="<p><b>You:</b> "+input+"</p>"
+box.innerHTML+="<p><b>AI:</b> "+reply+"</p>"
+
+document.getElementById("chatInput").value=""
+
+}
+
+</script>
+
+</body>
+</html>
